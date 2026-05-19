@@ -45,9 +45,10 @@ export class MqttClientService implements OnModuleInit, OnModuleDestroy {
       });
 
       this.client.on('message', (topic, message) => {
-        const handler = this.messageHandlers.get(topic);
-        if (handler) {
-          handler(topic, message.toString());
+        for (const [pattern, handler] of this.messageHandlers) {
+          if (this.matchesTopic(pattern, topic)) {
+            handler(topic, message.toString());
+          }
         }
       });
     });
@@ -76,6 +77,23 @@ export class MqttClientService implements OnModuleInit, OnModuleDestroy {
     if (this.client) {
       this.client.publish(topic, message);
     }
+  }
+
+  private matchesTopic(pattern: string, topic: string): boolean {
+    const patternParts = pattern.split('/');
+    const topicParts = topic.split('/');
+
+    if (patternParts.length !== topicParts.length) {
+      return false;
+    }
+
+    for (let i = 0; i < patternParts.length; i++) {
+      if (patternParts[i] === '#') return true;
+      if (patternParts[i] === '+') continue;
+      if (patternParts[i] !== topicParts[i]) return false;
+    }
+
+    return true;
   }
 
   async isHealthy(): Promise<boolean> {

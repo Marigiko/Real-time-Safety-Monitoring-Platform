@@ -7,10 +7,11 @@ import { HealthController } from './health/health.controller';
 import { MetricsController } from './metrics/metrics.controller';
 import { TelemetryQueryService } from './telemetry/telemetry-query.service';
 import { AlertsQueryService } from './alerts/alerts-query.service';
+import { DatabaseHealthCheck } from './health/database-health.check';
 
 @Module({
   imports: [DatabaseModule],
   controllers: [TelemetryController, AlertsController, HealthController, MetricsController],
-  providers: [TelemetryQueryService, AlertsQueryService, HealthService, MetricsService],
+  providers: [TelemetryQueryService, AlertsQueryService, HealthService, MetricsService, DatabaseHealthCheck],
 })
 export class AppModule {}

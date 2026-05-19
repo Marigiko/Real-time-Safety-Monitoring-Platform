@@ -1,0 +1,28 @@
+# Terraform Variables Example
+# Copy this file to terraform.tfvars and fill in your values
+
+# AWS Configuration
+region      = "us-east-1"
+account_id  = "123456789012"
+
+# VPC Configuration
+vpc_cidr        = "10.0.0.0/16"
+public_subnets  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnets = ["10.0.3.0/24", "10.0.4.0/24"]
+
+# EKS Configuration
+cluster_name    = "rtsp-cluster"
+node_group_name = "rtsp-nodes"
+instance_types  = ["t3.medium"]
+desired_capacity = 2
+max_capacity     = 4
+min_capacity     = 1
+
+# RDS Configuration
+db_instance_class = "db.t3.micro"
+db_name           = "rtsp"
+db_username       = "rtsp"
+db_password       = "change-me-to-a-secure-password"
+
+# ECR Configuration
+ecr_repository_names = ["ingestion-service", "processing-service", "alert-service", "api-gateway"]

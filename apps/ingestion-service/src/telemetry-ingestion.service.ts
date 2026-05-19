@@ -1,18 +1,15 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { MqttClientService } from '@rtsp/infrastructure';
 import { KafkaProducerService } from '@rtsp/infrastructure';
-import { Telemetry, TelemetryReading } from '@rtsp/domain';
-
-interface IngestInput {
-  deviceId: string;
-  payload: TelemetryReading;
-}
+import { IngestTelemetryUseCase, IngestTelemetryInput } from '@rtsp/application';
+import { Telemetry } from '@rtsp/domain';
 
 @Injectable()
 export class TelemetryIngestionService implements OnModuleInit {
   constructor(
     private readonly mqttClient: MqttClientService,
     private readonly kafkaProducer: KafkaProducerService,
+    private readonly ingestUseCase: IngestTelemetryUseCase,
   ) {}
 
   onModuleInit() {
@@ -33,6 +30,7 @@ export class TelemetryIngestionService implements OnModuleInit {
             pressure: data.pressure,
             humidity: data.humidity,
           },
+          rawData: message,
         });
       } catch (error) {
         console.error('Failed to process MQTT message:', error);
@@ -40,16 +38,9 @@ export class TelemetryIngestionService implements OnModuleInit {
     });
   }
 
-  async ingest(input: IngestInput): Promise<Telemetry> {
-    const telemetry = Telemetry.create({
-      deviceId: input.deviceId,
-      payload: input.payload,
-      rawData: JSON.stringify(input.payload),
-    });
-
-    await this.kafkaProducer.sendTelemetry(telemetry);
-    
-    return telemetry;
+  async ingest(input: IngestTelemetryInput): Promise<Telemetry | null> {
+    const result = await this.ingestUseCase.execute(input);
+    return result.success ? result.telemetry : null;
   }
 
   async getHealth(): Promise<{ mqtt: boolean; kafka: boolean }> {

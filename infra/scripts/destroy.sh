@@ -1,22 +1,25 @@
 #!/bin/bash
-# destroy.sh - Tear down all infrastructure
-set -e
+set -euo pipefail
 
-echo "=== Destroying RTSP Platform Infrastructure ==="
-
-# Check prerequisites
-command -v docker >/dev/null 2>&1 || { echo "Error: docker is required"; exit 1; }
-command -v docker compose >/dev/null 2>&1 || { echo "Error: docker compose is required"; exit 1; }
+echo "=== RTSP Platform - Destroy ==="
+echo "WARNING: This will destroy all RTSP Platform resources."
+read -p "Are you sure? (y/N) " -n 1 -r
+echo
+if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+  echo "Aborted."
+  exit 0
+fi
 
 # Stop Docker Compose
 echo "Stopping Docker Compose services..."
 docker compose -f infra/docker/docker-compose.yml down -v
 
-# Remove images
-echo "Removing Docker images..."
-docker rmi docker-ingestion-service docker-processing-service docker-alert-service docker-api-gateway 2>/dev/null || true
+# Destroy Terraform infrastructure (if initialized)
+if [ -d "infra/terraform/.terraform" ]; then
+  echo "Destroying Terraform infrastructure..."
+  cd infra/terraform
+  terraform destroy -auto-approve
+  cd ../..
+fi
 
-echo "=== Local infrastructure destroyed ==="
-echo ""
-echo "To destroy AWS infrastructure:"
-echo "  cd infra/terraform && terraform destroy"
+echo "=== Destroy Complete ==="

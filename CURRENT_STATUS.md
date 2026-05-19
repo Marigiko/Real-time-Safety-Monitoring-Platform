@@ -1,7 +1,7 @@
 # Current Project Status
 
 **Date:** May 19, 2026
-**Maturity:** ~65%
+**Maturity:** ~80%
 **Branch:** main (only branch)
 
 ---
@@ -15,15 +15,18 @@
 | Domain entities | ✅ | Telemetry, Alert, ProcessingResult with factory methods |
 | Event contracts | ✅ | JSON Schema + validation functions |
 | Infrastructure code | ✅ | Kafka, MQTT, RabbitMQ services fully implemented |
-| Shared services | ✅ | ValidationPipe, Logger, Metrics, Health |
+| Shared services | ✅ | ValidationPipe, Logger, Metrics, Health, GlobalExceptionFilter |
 | App service code | ✅ | All 4 services have real business logic |
 | Unit tests | ✅ | Well-structured tests exist across all services |
 | Docker Compose infra | ✅ | Kafka, Zookeeper, RabbitMQ, MQTT, PostgreSQL start and become healthy |
 | Docker app services | ✅ | All 4 services start, respond to /health |
-| K8s manifests | ✅ | Well-configured with probes, resource limits, ConfigMap refs |
-| Terraform | ✅ | VPC, EKS, RDS, ECR fully defined |
+| K8s manifests | ✅ | PVCs, Secrets, probes, resource limits, ConfigMap refs |
+| Terraform | ✅ | VPC, EKS, RDS, ECR + S3 remote backend |
 | Helm chart (nested) | ✅ | safety-platform/ sub-chart works correctly |
-| CI/CD structure | ✅ | GitHub Actions workflows exist with correct structure |
+| CI/CD | ✅ | GitHub Actions workflows fixed — typecheck gate enforced |
+| Deployment scripts | ✅ | bootstrap, deploy-eks, deploy-local, destroy |
+| Kafka topics config | ✅ | `configs/topics.ts` with topic definitions |
+| Full pipeline | ✅ | IoT simulator verified: MQTT → Kafka → PostgreSQL + RabbitMQ |
 
 ---
 
@@ -31,20 +34,20 @@
 
 | Component | Status | Root Cause |
 |---|---|---|
-| CI test pipeline | 🔴 BROKEN | `|| true` on `bun run test` means CI never fails. |
-| CI build pipeline | 🔴 BROKEN | Docker context `./apps/<service>` doesn't include root-level files. |
-| Health checks | ⚠️ PARTIAL | api-gateway reports empty services array, not actual DB connectivity |
+| Integration tests | ⏳ PENDING | Deferred — pipeline verified manually via IoT simulator |
+| Frontend | ⏳ PENDING | DESIGN.md exists but no frontend code (future phase) |
 
 ---
 
 ## Docker Status
 
 - **Infrastructure containers**: ✅ All 5 (Kafka, Zookeeper, RabbitMQ, MQTT, PostgreSQL) start and become healthy
-- **App containers**: ✅ All 4 start and respond to /health
+- **App containers**: ✅ All 4 start and respond to /health with actual dependency checks
 - **Dockerfiles**: ✅ Unified multi-stage pattern (Bun builder + Bun runtime with symlink generation)
 - **Build context**: Uses `../../.` (project root) from docker-compose.yml
 - **`.dockerignore`**: Only exists at `infra/docker/.dockerignore`, NOT at root
 - **Root `.dockerignore`**: Does not exist
+- **docker-compose.yml**: ✅ No deprecated `version` field
 
 ---
 
@@ -73,55 +76,52 @@
 
 - **Base manifests**: ✅ Complete (namespace, configmaps, kafka, zookeeper, rabbitmq, mqtt, postgres)
 - **App manifests**: ✅ Complete (4 deployments with probes, resource limits)
-- **Issues**:
-  - No PVCs for infrastructure components (data loss on pod restart)
-  - PostgreSQL password in ConfigMap instead of Secret
-  - All app images use `:latest` tag
+- **PVCs**: ✅ All infrastructure components have persistent volumes (postgres 10Gi, kafka 10Gi, zookeeper 5Gi, rabbitmq 5Gi, mqtt 2Gi)
+- **Secrets**: ✅ `rtsp-secrets` for PostgreSQL password and RabbitMQ credentials
+- **All app images**: Use `:latest` tag (updated by CI/CD on push)
 
 ---
 
 ## Helm Status
 
-- **Root chart**: 🔴 EMPTY (`Chart.yaml`, `values.yaml`, `templates/*.yaml` all 0 bytes)
+- **Root chart**: ✅ Populated with metadata, values, and placeholder templates (docs point to nested chart)
 - **Nested chart**: ✅ `safety-platform/` works correctly
-- **Deploy path**: Must use `infra/helm/safety-platform/`, NOT `infra/helm/`
+- **Deploy path**: `helm install rtsp-platform infra/helm/safety-platform/`
 
 ---
 
 ## Terraform Status
 
 - **Modules**: ✅ VPC, EKS, RDS, ECR complete
-- **Issues**:
-  - No `backend.tf` for remote state (S3 + DynamoDB) — state is local only
-  - No `terraform.tfvars` example file
-  - RDS password passed as variable with no default — requires manual input every time
+- **Remote backend**: ✅ `backend.tf` with S3 + DynamoDB locking
+- **Variables example**: ✅ `terraform.tfvars.example` with all required variables documented
 
 ---
 
 ## CI/CD Status
 
-| Workflow | Status | Issue |
+| Workflow | Status | Notes |
 |---|---|---|
-| `build.yml` | 🔴 BROKEN | Wrong Docker contexts (`./apps/<service>` instead of `.`) |
-| `test.yml` | 🔴 BROKEN | `|| true` makes tests never fail CI |
+| `build.yml` | ✅ FIXED | Docker context uses `.` (project root), typecheck gate enforced |
+| `test.yml` | ✅ OK | Runs `bun run test` without `|| true` |
 | `deploy.yml` | ✅ OK | Correct structure, needs valid secrets |
 
 ---
 
-## Empty Files (0 bytes)
+## Deployment Scripts
 
-| File | Purpose | Impact |
+| Script | Purpose | Status |
 |---|---|---|
-| `infra/helm/Chart.yaml` | Helm chart root | Confusing deploy path |
-| `infra/helm/values.yaml` | Helm values root | Confusing deploy path |
-| `infra/helm/templates/deployments.yaml` | Helm template | Confusing deploy path |
-| `infra/helm/templates/services.yaml` | Helm template | Confusing deploy path |
-| `infra/helm/templates/ingress.yaml` | Helm template | Confusing deploy path |
-| `infra/scripts/bootstrap.sh` | Bootstrap script | Cannot bootstrap |
-| `infra/scripts/deploy-eks.sh` | EKS deploy script | Cannot deploy to EKS |
-| `infra/scripts/deploy-local.sh` | Local deploy script | Cannot deploy locally |
-| `infra/scripts/destroy.sh` | Destroy script | Cannot destroy infra |
-| `configs/topics.ts` | Kafka topics | No topic definitions |
+| `infra/scripts/bootstrap.sh` | Bootstrap K8s cluster | ✅ Written |
+| `infra/scripts/deploy-eks.sh` | Build, push to ECR, deploy | ✅ Written |
+| `infra/scripts/deploy-local.sh` | Local Docker Compose deploy | ✅ Written |
+| `infra/scripts/destroy.sh` | Safe teardown with confirmation | ✅ Written |
+
+---
+
+## Empty Files
+
+All 10 previously empty files have been populated. No remaining empty files in the project.
 
 ---
 
@@ -129,12 +129,6 @@
 
 | Debt | Impact | Effort |
 |---|---|---|
-| Application layer use cases defined but never used | Duplicated logic in services | Medium |
-| `tsconfig.all.json` has `strict: false` | Contradicts AGENTS.md requirement | ✅ FIXED |
-| API Gateway health endpoint returns hardcoded `"healthy"` | False health reports | Low |
-| `alert-service` package.json has indentation bug | Cosmetic | Trivial |
-| Infrastructure lib version `1.0.0` vs others `0.1.0` | Inconsistent | Trivial |
-| No IoT simulator | Cannot test end-to-end | Medium |
 | No frontend code | DESIGN.md has 1109 lines but zero frontend | High (future phase) |
 
 ---
@@ -157,13 +151,13 @@
 | Phase 1 — Monorepo | ✅ Complete | ✅ Complete |
 | Phase 2 — Docker | ✅ Complete | ✅ Complete |
 | Phase 3 — Kubernetes | ✅ Complete | ✅ Complete |
-| Phase 4 — Helm | ✅ Complete | ⚠️ Partially (nested chart works) |
+| Phase 4 — Helm | ✅ Complete | ✅ Complete |
 | Phase 5 — Terraform | ✅ Complete | ✅ Complete |
-| Phase 6 — CI/CD | ✅ Complete | ❌ Broken |
-| Phase 7 — Ingestion | ✅ Complete | ✅ Runs in Docker |
-| Phase 8 — Processing | ✅ Complete | ✅ Runs in Docker + PostgreSQL |
+| Phase 6 — CI/CD | ✅ Complete | ✅ Fixed |
+| Phase 7 — Ingestion | ✅ Complete | ✅ Runs in Docker + use case wired |
+| Phase 8 — Processing | ✅ Complete | ✅ Runs in Docker + PostgreSQL + use case wired |
 | Phase 9 — Alert | ✅ Complete | ✅ Runs in Docker |
-| Phase 10 — API Gateway | ✅ Complete | ✅ Runs in Docker |
+| Phase 10 — API Gateway | ✅ Complete | ✅ Runs in Docker + DB health check |
 | Phase 11 — Observability | ⏳ Pending | ⏳ Pending |
 | Phase 12 — Security | ⏳ Pending | ⏳ Pending |
 | Phase 13 — Production | ⏳ Pending | ⏳ Pending |

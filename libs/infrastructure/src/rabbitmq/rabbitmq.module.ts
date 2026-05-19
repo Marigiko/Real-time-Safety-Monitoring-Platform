@@ -1,6 +1,7 @@
 import { Module, Global } from '@nestjs/common';
 import { RabbitMQPublisherService } from './rabbitmq-publisher.service';
 import { RabbitMQConsumerService } from './rabbitmq-consumer.service';
+import { RabbitMqAlertService } from './rabbitmq-alert.service';
 import { RABBITMQ_CONFIG, RabbitMQConfig } from './rabbitmq.tokens';
 
 @Global()
@@ -15,7 +16,8 @@ import { RABBITMQ_CONFIG, RabbitMQConfig } from './rabbitmq.tokens';
     },
     RabbitMQPublisherService,
     RabbitMQConsumerService,
+    RabbitMqAlertService,
   ],
-  exports: [RabbitMQPublisherService, RabbitMQConsumerService, RABBITMQ_CONFIG],
+  exports: [RabbitMQPublisherService, RabbitMQConsumerService, RabbitMqAlertService, RABBITMQ_CONFIG],
 })
 export class RabbitMQModule {}

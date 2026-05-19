@@ -1,6 +1,7 @@
 import { Module, Global } from '@nestjs/common';
 import { KafkaProducerService } from './kafka-producer.service';
 import { KafkaConsumerService } from './kafka-consumer.service';
+import { KafkaTelemetryService } from './kafka-telemetry.service';
 import { KAFKA_CONFIG, KafkaConfig } from './kafka.tokens';
 
 @Global()
@@ -15,7 +16,8 @@ import { KAFKA_CONFIG, KafkaConfig } from './kafka.tokens';
     },
     KafkaProducerService,
     KafkaConsumerService,
+    KafkaTelemetryService,
   ],
-  exports: [KafkaProducerService, KafkaConsumerService, KAFKA_CONFIG],
+  exports: [KafkaProducerService, KafkaConsumerService, KafkaTelemetryService, KAFKA_CONFIG],
 })
 export class KafkaModule {}

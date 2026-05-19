@@ -24,6 +24,7 @@ export class TelemetryController {
         pressure: payload.pressure,
         humidity: payload.humidity,
       },
+      rawData: JSON.stringify(payload),
     });
     return { success: true };
   }

@@ -1,25 +1,33 @@
 #!/bin/bash
-# bootstrap.sh - Initialize local development environment
-set -e
+set -euo pipefail
 
 echo "=== RTSP Platform Bootstrap ==="
+echo "This script bootstraps the RTSP Platform on a Kubernetes cluster."
 
 # Check prerequisites
-command -v bun >/dev/null 2>&1 || { echo "Error: bun is required"; exit 1; }
-command -v docker >/dev/null 2>&1 || { echo "Error: docker is required"; exit 1; }
-command -v docker compose >/dev/null 2>&1 || { echo "Error: docker compose is required"; exit 1; }
+command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required"; exit 1; }
+command -v helm >/dev/null 2>&1 || { echo "helm is required"; exit 1; }
 
-echo "Installing dependencies..."
-bun install
+# Create namespace
+kubectl create namespace rtsp --dry-run=client -o yaml | kubectl apply -f -
 
-echo "Building services..."
-bun run build
+# Apply base infrastructure
+echo "Applying base infrastructure..."
+kubectl apply -f infra/kubernetes/base/
 
-echo "Starting infrastructure services..."
-docker compose -f infra/docker/docker-compose.yml up -d kafka rabbitmq mqtt postgres zookeeper
-
+# Wait for infrastructure to be ready
 echo "Waiting for infrastructure to be ready..."
-sleep 10
+kubectl wait --for=condition=Ready pod -l app=zookeeper -n rtsp --timeout=120s
+kubectl wait --for=condition=Ready pod -l app=kafka -n rtsp --timeout=120s
+kubectl wait --for=condition=Ready pod -l app=rabbitmq -n rtsp --timeout=120s
+kubectl wait --for=condition=Ready pod -l app=mqtt -n rtsp --timeout=120s
+kubectl wait --for=condition=Ready pod -l app=postgres -n rtsp --timeout=120s
 
-echo "=== Bootstrap complete ==="
-echo "Run 'docker compose -f infra/docker/docker-compose.yml up -d' to start all services"
+# Deploy application using Helm
+echo "Deploying application..."
+helm upgrade --install rtsp-platform infra/helm/safety-platform/ -n rtsp
+
+echo "=== Bootstrap Complete ==="
+echo "Access services:"
+echo "  API Gateway: kubectl port-forward -n rtsp svc/api-gateway 3003:3003"
+echo "  RabbitMQ UI: kubectl port-forward -n rtsp svc/rabbitmq 15672:15672"

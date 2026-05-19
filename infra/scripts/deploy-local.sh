@@ -1,35 +1,28 @@
 #!/bin/bash
-# deploy-local.sh - Deploy locally with Docker Compose
-set -e
+set -euo pipefail
 
-echo "=== Deploying locally with Docker Compose ==="
+echo "=== RTSP Platform - Local Deployment ==="
 
 # Check prerequisites
-command -v docker >/dev/null 2>&1 || { echo "Error: docker is required"; exit 1; }
-command -v docker compose >/dev/null 2>&1 || { echo "Error: docker compose is required"; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "docker is required"; exit 1; }
+command -v docker-compose >/dev/null 2>&1 || { echo "docker-compose is required"; exit 1; }
 
-# Build
-echo "Building services..."
-docker compose -f infra/docker/docker-compose.yml build
+# Build and start
+echo "Building and starting services..."
+docker compose -f infra/docker/docker-compose.yml up -d --build
 
-# Start
-echo "Starting services..."
-docker compose -f infra/docker/docker-compose.yml up -d
+# Wait for services to be healthy
+echo "Waiting for services to start..."
+sleep 10
 
-# Wait for health
-echo "Waiting for services to be healthy..."
-sleep 15
+# Check health
+echo "Checking service health..."
+curl -sf http://localhost:3000/health && echo " - ingestion-service OK" || echo " - ingestion-service FAILED"
+curl -sf http://localhost:3001/health && echo " - processing-service OK" || echo " - processing-service FAILED"
+curl -sf http://localhost:3002/health && echo " - alert-service OK" || echo " - alert-service FAILED"
+curl -sf http://localhost:3003/health && echo " - api-gateway OK" || echo " - api-gateway FAILED"
 
-# Check status
-echo "=== Service Status ==="
-docker compose -f infra/docker/docker-compose.yml ps
-
-echo ""
-echo "=== Health Checks ==="
-for port in 3000 3001 3002 3003; do
-  echo -n "Service on port $port: "
-  curl -s "http://localhost:$port/health" || echo "not ready"
-done
-
-echo ""
-echo "=== Deployment complete ==="
+echo "=== Local Deployment Complete ==="
+echo "Access services:"
+echo "  API Gateway: http://localhost:3003"
+echo "  RabbitMQ UI: http://localhost:15672 (rtsp/rtsp)"
