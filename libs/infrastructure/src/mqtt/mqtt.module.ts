@@ -1,15 +1,6 @@
 import { Module, Global } from '@nestjs/common';
 import { MqttClientService } from './mqtt-client.service';
-
-export const MQTT_CONFIG = 'MQTT_CONFIG';
-
-interface MqttConfig {
-  host: string;
-  port: number;
-  username?: string;
-  password?: string;
-  clientId: string;
-}
+import { MQTT_CONFIG, MqttConfig } from './mqtt.tokens';
 
 @Global()
 @Module({

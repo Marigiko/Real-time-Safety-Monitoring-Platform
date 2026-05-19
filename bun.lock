@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "rtsp-monorepo",
+      "dependencies": {
+        "reflect-metadata": "^0.1.13",
+      },
       "devDependencies": {
         "@types/node": "^20.10.0",
         "typescript": "^5.3.3",
@@ -31,13 +34,14 @@
       "name": "@rtsp/api-gateway",
       "version": "0.1.0",
       "dependencies": {
-        "@nestjs/common": "^10.0.0",
-        "@nestjs/core": "^10.0.0",
-        "@nestjs/platform-express": "^10.0.0",
-        "@rtsp/domain": "*",
-        "@rtsp/infrastructure": "*",
-        "@rtsp/shared": "*",
+        "@nestjs/common": "^10.3.0",
+        "@nestjs/core": "^10.3.0",
+        "@nestjs/platform-express": "^10.3.0",
+        "@rtsp/domain": "workspace:*",
+        "@rtsp/infrastructure": "workspace:*",
+        "@rtsp/shared": "workspace:*",
         "reflect-metadata": "^0.1.13",
+        "rxjs": "^7.8.1",
       },
       "devDependencies": {
         "@nestjs/testing": "^10.0.0",
@@ -56,7 +60,6 @@
         "@nestjs/common": "^10.3.0",
         "@nestjs/core": "^10.3.0",
         "@nestjs/platform-express": "^10.3.0",
-        "@rtsp/application": "workspace:*",
         "@rtsp/domain": "workspace:*",
         "@rtsp/infrastructure": "workspace:*",
         "@rtsp/shared": "workspace:*",
@@ -110,9 +113,6 @@
     "libs/domain": {
       "name": "@rtsp/domain",
       "version": "0.1.0",
-      "dependencies": {
-        "reflect-metadata": "^0.1.13",
-      },
       "devDependencies": {
         "typescript": "^5.3.3",
       },
@@ -121,24 +121,24 @@
       "name": "@rtsp/infrastructure",
       "version": "0.1.0",
       "dependencies": {
-        "@nestjs/common": "^10.3.0",
-        "@nestjs/core": "^10.3.0",
+        "@nestjs/common": "^10.0.0",
+        "@nestjs/core": "^10.0.0",
+        "@nestjs/typeorm": "^10.0.0",
         "@rtsp/application": "workspace:*",
         "@rtsp/domain": "workspace:*",
-        "amqplib": "^0.10.3",
+        "@rtsp/shared": "workspace:*",
+        "amqplib": "^0.10.4",
         "kafkajs": "^2.2.4",
-        "mqtt": "^5.3.4",
-        "pg": "^8.11.3",
+        "mqtt": "^5.5.0",
+        "pg": "^8.11.5",
         "reflect-metadata": "^0.1.13",
-        "typeorm": "^0.3.19",
+        "rxjs": "^7.8.1",
+        "typeorm": "^0.3.20",
       },
       "devDependencies": {
         "@types/amqplib": "^0.10.4",
-        "@types/node": "^20.10.0",
-        "typescript": "^5.3.3",
-      },
-      "peerDependencies": {
-        "@nestjs/core": "^10.3.0",
+        "@types/node": "^20.0.0",
+        "typescript": "^5.0.0",
       },
     },
     "libs/shared": {
@@ -290,6 +290,8 @@
     "@nestjs/platform-express": ["@nestjs/platform-express@10.4.22", "", { "dependencies": { "body-parser": "1.20.4", "cors": "2.8.5", "express": "4.22.1", "multer": "2.0.2", "tslib": "2.8.1" }, "peerDependencies": { "@nestjs/common": "^10.0.0", "@nestjs/core": "^10.0.0" } }, "sha512-ySSq7Py/DFozzZdNDH67m/vHoeVdphDniWBnl6q5QVoXldDdrZIHLXLRMPayTDh5A95nt7jjJzmD4qpTbNQ6tA=="],
 
     "@nestjs/testing": ["@nestjs/testing@10.4.22", "", { "dependencies": { "tslib": "2.8.1" }, "peerDependencies": { "@nestjs/common": "^10.0.0", "@nestjs/core": "^10.0.0", "@nestjs/microservices": "^10.0.0", "@nestjs/platform-express": "^10.0.0" }, "optionalPeers": ["@nestjs/microservices", "@nestjs/platform-express"] }, "sha512-HO9aPus3bAedAC+jKVAA8jTdaj4fs5M9fing4giHrcYV2txe9CvC1l1WAjwQ9RDhEHdugjY4y+FZA/U/YqPZrA=="],
+
+    "@nestjs/typeorm": ["@nestjs/typeorm@10.0.2", "", { "dependencies": { "uuid": "9.0.1" }, "peerDependencies": { "@nestjs/common": "^8.0.0 || ^9.0.0 || ^10.0.0", "@nestjs/core": "^8.0.0 || ^9.0.0 || ^10.0.0", "reflect-metadata": "^0.1.13 || ^0.2.0", "rxjs": "^7.2.0", "typeorm": "^0.3.0" } }, "sha512-H738bJyydK4SQkRCTeh1aFBxoO1E9xdL/HaLGThwrqN95os5mEyAtK7BLADOS+vldP4jDZ2VQPLj4epWwRqCeQ=="],
 
     "@nuxtjs/opencollective": ["@nuxtjs/opencollective@0.3.2", "", { "dependencies": { "chalk": "^4.1.0", "consola": "^2.15.0", "node-fetch": "^2.6.1" }, "bin": { "opencollective": "bin/opencollective.js" } }, "sha512-um0xL3fO7Mf4fDxcqx9KryrB7zgRM5JSlvGN5AGkP6JLM5XEKyjeAiPbNxdXVXQ16isuAhYpvP88NgL2BGd6aA=="],
 
@@ -1097,7 +1099,7 @@
 
     "utils-merge": ["utils-merge@1.0.1", "", {}, "sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA=="],
 
-    "uuid": ["uuid@11.1.1", "", { "bin": { "uuid": "dist/esm/bin/uuid" } }, "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ=="],
+    "uuid": ["uuid@9.0.1", "", { "bin": { "uuid": "dist/bin/uuid" } }, "sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA=="],
 
     "v8-to-istanbul": ["v8-to-istanbul@9.3.0", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.12", "@types/istanbul-lib-coverage": "^2.0.1", "convert-source-map": "^2.0.0" } }, "sha512-kiGUalWN+rgBJ/1OHZsBtU4rXZOfj/7rKQxULKlIzwzQSvMJUUNgPwJEEh7gU6xEVxC0ahoOBvN2YI8GH6FNgA=="],
 
@@ -1206,6 +1208,8 @@
     "test-exclude/minimatch": ["minimatch@3.1.5", "", { "dependencies": { "brace-expansion": "^1.1.7" } }, "sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w=="],
 
     "typeorm/reflect-metadata": ["reflect-metadata@0.2.2", "", {}, "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q=="],
+
+    "typeorm/uuid": ["uuid@11.1.1", "", { "bin": { "uuid": "dist/esm/bin/uuid" } }, "sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ=="],
 
     "winston/readable-stream": ["readable-stream@3.6.2", "", { "dependencies": { "inherits": "^2.0.3", "string_decoder": "^1.1.1", "util-deprecate": "^1.0.1" } }, "sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA=="],
 

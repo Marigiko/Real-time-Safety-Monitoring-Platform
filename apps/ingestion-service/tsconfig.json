@@ -2,7 +2,14 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src"
+    "baseUrl": "../..",
+    "paths": {
+      "@rtsp/domain": ["libs/domain/src"],
+      "@rtsp/application": ["libs/application/src"],
+      "@rtsp/infrastructure": ["libs/infrastructure/src"],
+      "@rtsp/contracts": ["libs/contracts/src"],
+      "@rtsp/shared": ["libs/shared/src"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.spec.ts"]

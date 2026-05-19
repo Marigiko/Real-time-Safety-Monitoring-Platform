@@ -20,7 +20,6 @@
     "@nestjs/core": "^10.3.0",
     "@nestjs/platform-express": "^10.3.0",
     "@rtsp/domain": "workspace:*",
-    "@rtsp/application": "workspace:*",
     "@rtsp/infrastructure": "workspace:*",
     "@rtsp/shared": "workspace:*",
     "reflect-metadata": "^0.1.13",

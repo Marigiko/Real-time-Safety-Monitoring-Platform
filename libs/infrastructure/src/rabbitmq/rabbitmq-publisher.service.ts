@@ -1,15 +1,10 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import * as amqp from 'amqplib';
-import { RABBITMQ_CONFIG } from './rabbitmq.module';
-
-interface RabbitMQConfig {
-  url: string;
-  queue: string;
-}
+import { RABBITMQ_CONFIG, RabbitMQConfig } from './rabbitmq.tokens';
 
 @Injectable()
 export class RabbitMQPublisherService implements OnModuleInit, OnModuleDestroy {
-  private connection: amqp.Connection | null = null;
+  private connection: amqp.ChannelModel | null = null;
   private channel: amqp.Channel | null = null;
 
   constructor(@Inject(RABBITMQ_CONFIG) private readonly config: RabbitMQConfig) {}

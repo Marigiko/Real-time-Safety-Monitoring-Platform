@@ -26,8 +26,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Run tests
-        run: |
-          bun run test || true
+        run: bun run test
 
       - name: Upload coverage
         uses: actions/upload-artifact@v3

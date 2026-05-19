@@ -551,3 +551,48 @@ done
                               │   (3003)    │
                               └─────────────┘
 ```
+
+---
+
+# 12. Known Issues & Workarounds
+
+## Current Limitations
+
+### Docker App Services
+
+**Issue**: Application services (ingestion, processing, alert, api-gateway) may fail to start in Docker with `MODULE_NOT_FOUND` errors.
+
+**Cause**: Docker build strategy is being refactored. The current Dockerfiles have inconsistencies.
+
+**Workaround**: Start infrastructure services only:
+```bash
+docker compose -f infra/docker/docker-compose.yml up -d kafka rabbitmq mqtt postgres zookeeper
+```
+
+Run services locally with Bun for development:
+```bash
+bun run --filter @rtsp/ingestion-service start:dev
+bun run --filter @rtsp/processing-service start:dev
+bun run --filter @rtsp/alert-service start:dev
+bun run --filter @rtsp/api-gateway start:dev
+```
+
+### Database
+
+**Issue**: Data is stored in-memory, not persisted to PostgreSQL.
+
+**Cause**: Database repositories use in-memory arrays. TypeORM connection not yet configured.
+
+**Impact**: All data is lost when services restart.
+
+### CI/CD
+
+**Issue**: Test pipeline never fails due to `\|\| true` in `ci/github/test.yml`.
+
+**Fix**: See [REFACTOR_PLAN.md](./REFACTOR_PLAN.md) Phase 1.2.
+
+## See Also
+
+- [CURRENT_STATUS.md](./CURRENT_STATUS.md) — Detailed status of all components
+- [REFACTOR_PLAN.md](./REFACTOR_PLAN.md) — Fix roadmap with execution order
+- [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) — Common issues and solutions

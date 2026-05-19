@@ -10,9 +10,6 @@
     "lint": "echo 'No lint configured'",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "reflect-metadata": "^0.1.13"
-  },
   "devDependencies": {
     "typescript": "^5.3.3"
   }

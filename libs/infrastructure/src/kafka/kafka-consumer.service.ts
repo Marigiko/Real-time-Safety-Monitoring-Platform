@@ -1,12 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import { Kafka, Consumer, EachMessagePayload } from 'kafkajs';
-import { KAFKA_CONFIG } from './kafka.module';
-
-interface KafkaConfig {
-  clientId: string;
-  brokers: string[];
-  groupId?: string;
-}
+import { KAFKA_CONFIG, KafkaConfig } from './kafka.tokens';
 
 @Injectable()
 export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
@@ -19,6 +13,8 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
       brokers: config.brokers,
     });
   }
+
+  async onModuleInit() {}
 
   async onModuleDestroy() {
     await this.disconnectAll();

@@ -1,14 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import * as mqtt from 'mqtt';
-import { MQTT_CONFIG } from './mqtt.module';
-
-interface MqttConfig {
-  host: string;
-  port: number;
-  username?: string;
-  password?: string;
-  clientId: string;
-}
+import { MQTT_CONFIG, MqttConfig } from './mqtt.tokens';
 
 @Injectable()
 export class MqttClientService implements OnModuleInit, OnModuleDestroy {

@@ -1,0 +1,27 @@
+# Default values for rtsp-platform
+# NOTE: The actual working chart is at infra/helm/safety-platform/
+
+replicaCount: 1
+
+image:
+  repository: rtsp-platform
+  tag: latest
+  pullPolicy: IfNotPresent
+
+services:
+  ingestion-service:
+    port: 3000
+  processing-service:
+    port: 3001
+  alert-service:
+    port: 3002
+  api-gateway:
+    port: 3003
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConsoleAlertHandler } from './notification-handlers/console-handler.service';
-import { AlertHandlerInterface } from './notification-handlers/alert-handler.interface';
 
 @Module({
   providers: [

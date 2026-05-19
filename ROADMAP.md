@@ -438,31 +438,80 @@ Implemented features include:
 
 # CURRENT PROJECT STATUS
 
-## Completed
+**Last Updated:** May 18, 2026
+**Maturity:** ~40%
 
-* [x] Monorepo initialization
-* [x] Docker infrastructure
-* [x] Kubernetes infrastructure
-* [x] Helm migration
-* [x] Terraform infrastructure
-* [x] CI/CD pipelines
-* [x] Ingestion service implementation
-* [x] Processing service implementation
-* [x] Alert service implementation
-* [x] API gateway implementation
-* [x] Unit testing for all services
+## Completed (Code Exists)
+
+* [x] Monorepo initialization with Bun workspaces
+* [x] TypeScript configuration (base, libs, all)
+* [x] Domain entities (Telemetry, Alert, ProcessingResult)
+* [x] Event contracts with JSON Schema validation
+* [x] Infrastructure modules (Kafka, MQTT, RabbitMQ)
+* [x] Shared services (ValidationPipe, Logger, Metrics, Health)
+* [x] Application layer use cases (defined but NOT wired into services)
+* [x] Ingestion service code (MQTT + Kafka)
+* [x] Processing service code (Kafka + alert detection + DB + RabbitMQ)
+* [x] Alert service code (RabbitMQ consumer + notification handlers)
+* [x] API Gateway code (REST controllers + query services)
+* [x] Unit tests for all services
+* [x] Docker Compose infrastructure (Kafka, Zookeeper, RabbitMQ, MQTT, PostgreSQL)
+* [x] Kubernetes manifests (base + apps)
+* [x] Helm chart (nested at safety-platform/)
+* [x] Terraform infrastructure (VPC, EKS, RDS, ECR)
+* [x] CI/CD pipeline structure (GitHub Actions)
+
+## Broken (Needs Fixing)
+
+* [ ] **Docker app images** — Dockerfiles inconsistent after multiple fix attempts. Services exit with MODULE_NOT_FOUND.
+* [ ] **Database persistence** — Repositories use in-memory arrays. TypeOrmModule.forRoot() never called.
+* [ ] **CI test pipeline** — `\|\| true` on `bun run test` means CI never fails.
+* [ ] **CI build pipeline** — Wrong Docker contexts (`./apps/<service>` instead of `.`).
+* [ ] **10 empty files** — Helm root, scripts, topics.ts are all 0 bytes.
+* [ ] **Missing npm dependencies** — Services don't list all required packages in package.json.
+
+## Partially Complete
+
+* [~] **Phase 2 (Docker)** — Infrastructure containers work, app containers broken
+* [~] **Phase 4 (Helm)** — Nested chart works, root chart is empty
+* [~] **Phase 6 (CI/CD)** — Structure exists, pipelines broken
+* [~] **Phases 7-10 (Services)** — Code exists but cannot run in Docker
+
+## Pending
+
+* [ ] Phase 11 — Observability (Prometheus, Grafana, Loki, tracing)
+* [ ] Phase 12 — Security (JWT, RBAC, Secrets, HTTPS)
+* [ ] Phase 13 — Production Hardening (HPA, probes, blue/green, canary)
 
 ---
 
 ## Current Focus
 
-Next implementation priorities:
+**IMMEDIATE priorities (in order):**
+
+1. Fix Docker build strategy (unified multi-stage Dockerfiles)
+2. Fix CI/CD pipelines (remove `\|\| true`, fix Docker contexts)
+3. Connect database to PostgreSQL (implement TypeORM)
+4. Populate empty files (scripts, Helm root, topics)
+5. Add missing npm dependencies to services
+6. Clean up (compiled files, strict mode, versions)
+
+**After fixes are complete:**
 
 1. Observability stack
 2. Security hardening
 3. Production-grade deployment improvements
 4. Distributed tracing
 5. Autoscaling and resiliency
+
+---
+
+## Documentation
+
+For detailed status, see:
+- **[CURRENT_STATUS.md](./CURRENT_STATUS.md)** — Honest assessment of what works and what doesn't
+- **[REFACTOR_PLAN.md](./REFACTOR_PLAN.md)** — Step-by-step fix plan with execution order
+- **[IMPROVEMENTS.md](./IMPROVEMENTS.md)** — Future improvements with priority and impact
 
 ---
 

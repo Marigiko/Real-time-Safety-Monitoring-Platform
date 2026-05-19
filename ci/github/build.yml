@@ -44,7 +44,8 @@ jobs:
       - name: Build and push ingestion-service
         uses: docker/build-push-action@v5
         with:
-          context: ./apps/ingestion-service
+          context: .
+          file: apps/ingestion-service/Dockerfile
           push: true
           tags: ${{ secrets.ECR_REGISTRY }}/ingestion-service:${{ github.sha }}
           cache-from: type=gha
@@ -53,7 +54,8 @@ jobs:
       - name: Build and push processing-service
         uses: docker/build-push-action@v5
         with:
-          context: ./apps/processing-service
+          context: .
+          file: apps/processing-service/Dockerfile
           push: true
           tags: ${{ secrets.ECR_REGISTRY }}/processing-service:${{ github.sha }}
           cache-from: type=gha
@@ -62,7 +64,8 @@ jobs:
       - name: Build and push alert-service
         uses: docker/build-push-action@v5
         with:
-          context: ./apps/alert-service
+          context: .
+          file: apps/alert-service/Dockerfile
           push: true
           tags: ${{ secrets.ECR_REGISTRY }}/alert-service:${{ github.sha }}
           cache-from: type=gha
@@ -71,7 +74,8 @@ jobs:
       - name: Build and push api-gateway
         uses: docker/build-push-action@v5
         with:
-          context: ./apps/api-gateway
+          context: .
+          file: apps/api-gateway/Dockerfile
           push: true
           tags: ${{ secrets.ECR_REGISTRY }}/api-gateway:${{ github.sha }}
           cache-from: type=gha

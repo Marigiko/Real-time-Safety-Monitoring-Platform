@@ -109,40 +109,34 @@ services:
     networks:
       - rtsp-network
 
-  # Application Services
   ingestion-service:
     build:
-      context: ../..
-      dockerfile: infra/docker/Dockerfile
-      target: ingestion
+      context: ../../.
+      dockerfile: apps/ingestion-service/Dockerfile
     container_name: rtsp-ingestion-service
     ports:
       - "3000:3000"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3000
       - MQTT_HOST=mqtt
       - MQTT_PORT=1883
       - KAFKA_BROKERS=kafka:29092
     depends_on:
-      mqtt:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
+      - mqtt
+      - kafka
     networks:
       - rtsp-network
-    restart: unless-stopped
 
   processing-service:
     build:
-      context: ../..
-      dockerfile: infra/docker/Dockerfile
-      target: processing
+      context: ../../.
+      dockerfile: apps/processing-service/Dockerfile
     container_name: rtsp-processing-service
     ports:
       - "3001:3001"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3001
       - KAFKA_BROKERS=kafka:29092
       - POSTGRES_HOST=postgres
@@ -153,46 +147,38 @@ services:
       - RABBITMQ_URL=amqp://rtsp:rtsp@rabbitmq:5672
       - RABBITMQ_QUEUE=alerts
     depends_on:
-      kafka:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+      - kafka
+      - postgres
+      - rabbitmq
     networks:
       - rtsp-network
-    restart: unless-stopped
 
   alert-service:
     build:
-      context: ../..
-      dockerfile: infra/docker/Dockerfile
-      target: alert
+      context: ../../.
+      dockerfile: apps/alert-service/Dockerfile
     container_name: rtsp-alert-service
     ports:
       - "3002:3002"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3002
       - RABBITMQ_URL=amqp://rtsp:rtsp@rabbitmq:5672
       - RABBITMQ_QUEUE=alerts
     depends_on:
-      rabbitmq:
-        condition: service_healthy
+      - rabbitmq
     networks:
       - rtsp-network
-    restart: unless-stopped
 
   api-gateway:
     build:
-      context: ../..
-      dockerfile: infra/docker/Dockerfile
-      target: gateway
+      context: ../../.
+      dockerfile: apps/api-gateway/Dockerfile
     container_name: rtsp-api-gateway
     ports:
       - "3003:3003"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3003
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
@@ -200,11 +186,9 @@ services:
       - POSTGRES_PASSWORD=rtsp
       - POSTGRES_DB=rtsp
     depends_on:
-      postgres:
-        condition: service_healthy
+      - postgres
     networks:
       - rtsp-network
-    restart: unless-stopped
 
 volumes:
   zookeeper-data:

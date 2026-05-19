@@ -2,7 +2,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { KafkaConsumerService } from '@rtsp/infrastructure';
 import { RabbitMQPublisherService } from '@rtsp/infrastructure';
 import { TelemetryRepository } from '@rtsp/infrastructure';
-import { Telemetry, Alert, AlertSeverity, AlertType } from '@rtsp/domain';
+import { Telemetry, TelemetryEntity, Alert, AlertSeverity, AlertType } from '@rtsp/domain';
 
 interface TelemetryMessage {
   key: string | null;
@@ -26,17 +26,17 @@ export class TelemetryProcessingService implements OnModuleInit {
       try {
         const data = JSON.parse(msg.value);
         
-        const telemetry = new Telemetry({
+        const telemetryEntity: TelemetryEntity = {
           id: data.id,
           deviceId: data.deviceId,
           timestamp: new Date(data.timestamp),
-          readings: data.readings,
-          rawData: msg.value,
-        });
+          payload: data.readings,
+          rawPayload: msg.value,
+        };
 
-        await this.telemetryRepo.save(telemetry);
+        await this.telemetryRepo.save(telemetryEntity);
 
-        const alerts = this.detectAlerts(telemetry);
+        const alerts = this.detectAlerts(telemetryEntity);
 
         if (alerts.length > 0) {
           for (const alert of alerts) {
@@ -57,9 +57,9 @@ export class TelemetryProcessingService implements OnModuleInit {
     });
   }
 
-  private detectAlerts(telemetry: Telemetry): Alert[] {
+  private detectAlerts(telemetry: TelemetryEntity): Alert[] {
     const alerts: Alert[] = [];
-    const readings = telemetry.readings;
+    const readings = telemetry.payload;
 
     if (readings.temperature > 100) {
       alerts.push(Alert.create({

@@ -32,16 +32,16 @@ export class LoggerService implements NestLoggerService {
             winston.format.colorize(),
             logFormat
           ),
-        }),
+        } as any),
       ],
     });
 
     if (process.env.NODE_ENV === 'production') {
       this.logger.add(
-        new winston.transports.File({ filename: 'logs/error.log', level: 'error' })
+        new winston.transports.File({ filename: 'logs/error.log', level: 'error' } as any)
       );
       this.logger.add(
-        new winston.transports.File({ filename: 'logs/combined.log' })
+        new winston.transports.File({ filename: 'logs/combined.log' } as any)
       );
     }
   }

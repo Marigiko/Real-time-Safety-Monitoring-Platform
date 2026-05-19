@@ -2,14 +2,20 @@
 
 ## Project Status
 
-**Foundation Phase Complete** - Monorepo, Docker, Kubernetes, Helm, Terraform, CI/CD initialized.
+**Foundation Phase Complete** — Monorepo, Docker, Kubernetes, Helm, Terraform, CI/CD initialized.
+
+**Current Maturity:** ~40%
+
+**Critical Issues:** Docker build broken, CI/CD broken, DB in-memory only, 10 empty files.
+
+See [CURRENT_STATUS.md](./CURRENT_STATUS.md) for full details.
 
 ## Architecture Overview
 
 ```
 apps/
-├── ingestion-service/    # MQTT → Kafka
-├── processing-service/     # Kafka → PostgreSQL + RabbitMQ
+├── ingestion-service/     # MQTT → Kafka
+├── processing-service/    # Kafka → PostgreSQL + RabbitMQ
 ├── alert-service/         # RabbitMQ consumer
 └── api-gateway/           # REST API
 
@@ -23,9 +29,9 @@ libs/
 infra/
 ├── docker/                # Dockerfiles, docker-compose.yml
 ├── kubernetes/            # K8s manifests (base + apps)
-├── helm/                  # Helm chart (safety-platform)
+├── helm/                  # Helm chart (safety-platform/)
 ├── terraform/             # AWS infrastructure (VPC, EKS, RDS, ECR)
-└── scripts/               # Deployment scripts
+└── scripts/               # Deployment scripts (currently empty)
 
 ci/github/
 ├── build.yml              # Build and push Docker images
@@ -34,7 +40,16 @@ ci/github/
 
 configs/
 ├── env/                   # dev.env, prod.env
-└── topics.ts              # Kafka topics config
+└── topics.ts              # Kafka topics config (currently empty)
+
+docs/
+├── ARCHITECTURE.md        # DDD boundaries, event flow
+├── CURRENT_STATUS.md      # Honest project status
+├── IMPROVEMENTS.md        # Future improvements plan
+├── PROJECT_STRUCTURE.md   # Folder-by-folder guide
+├── DEVELOPMENT_GUIDE.md   # How to add features
+├── STANDARDS.md           # Conventions and strategies
+└── REFACTOR_PLAN.md       # Refactoring roadmap
 ```
 
 ## Infrastructure Stack
@@ -64,7 +79,7 @@ bun run build
 bun run test
 
 # Local development with Docker Compose
-docker-compose -f infra/docker/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml up -d
 
 # Deploy to EKS (requires AWS credentials)
 ./infra/scripts/deploy-eks.sh
@@ -84,14 +99,22 @@ The following services are partially implemented (skeleton only):
 
 ## Next Steps
 
-1. Implement MQTT consumer in ingestion-service
-2. Implement Kafka producer in ingestion-service
-3. Implement Kafka consumer in processing-service
-4. Implement alert detection logic
-5. Implement database repositories
-6. Implement RabbitMQ integrations
-7. Implement REST controllers in API Gateway
-8. Add unit tests for all services
+**IMMEDIATE (see REFACTOR_PLAN.md for details):**
+
+1. Fix Docker build strategy (unified multi-stage Dockerfiles)
+2. Fix CI/CD pipelines (remove `\|\| true`, fix Docker contexts)
+3. Connect database to PostgreSQL (implement TypeORM)
+4. Populate empty files (scripts, Helm root, topics)
+5. Add missing npm dependencies to services
+6. Clean up (compiled files, strict mode, versions)
+
+**FUTURE:**
+
+1. Implement IoT simulator for end-to-end testing
+2. Add integration tests
+3. Add observability stack (Phase 11)
+4. Add security features (Phase 12)
+5. Add production hardening (Phase 13)
 
 ## Architecture Constraints
 
@@ -102,3 +125,14 @@ The following services are partially implemented (skeleton only):
 - Must maintain clean separation of concerns
 - All services must have health endpoints at /health
 - All services must expose metrics at /metrics
+- No circular dependencies between libs
+- Services must NOT depend on other services, only on libs
+
+## Documentation
+
+Before making changes, agents should read:
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Understand DDD boundaries and event flow
+- [CURRENT_STATUS.md](./CURRENT_STATUS.md) — Know what works and what doesn't
+- [REFACTOR_PLAN.md](./REFACTOR_PLAN.md) — Follow the fix plan
+- [STANDARDS.md](./STANDARDS.md) — Follow naming and strategy conventions
+- [DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md) — How to add features properly

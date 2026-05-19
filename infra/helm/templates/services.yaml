@@ -1,0 +1,5 @@
+{{/*
+Root Helm Chart - Services
+NOTE: The actual working chart is at infra/helm/safety-platform/
+This file is a placeholder. Use the nested chart for actual deployments.
+*/}}
