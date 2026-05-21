@@ -31,6 +31,36 @@ apps/<service>/
 └── jest.config.ts                 # Test configuration
 ```
 
+### Web GUI (`apps/web/`)
+
+The frontend dashboard is a standalone React application:
+
+```
+apps/web/
+├── public/                        # Static assets
+├── src/
+│   ├── api/
+│   │   └── client.ts              # API client for backend endpoints
+│   ├── components/                # Reusable UI components
+│   ├── hooks/                     # Custom React hooks (usePolling)
+│   ├── pages/                     # Route-level page components
+│   ├── types/                     # Shared TypeScript types
+│   ├── test/                      # Test setup
+│   ├── App.tsx                    # Root component with routing
+│   ├── main.tsx                   # Entry point
+│   └── index.css                  # Global styles + Tailwind
+├── index.html
+├── package.json
+├── vite.config.ts                 # Vite config (includes API proxy)
+├── vitest.config.ts               # Test configuration
+├── tailwind.config.js             # Theme (DESIGN.md colors)
+└── postcss.config.js
+```
+
+**Tech Stack**: React 19 + Vite 6 + TailwindCSS 3 + React Router 7 + Recharts 2
+
+**API Proxy**: Vite dev server proxies `/api/*` → `http://localhost:3003/*`
+
 ### Service Ports
 
 | Service | Port | Purpose |
@@ -39,6 +69,7 @@ apps/<service>/
 | `processing-service` | 3001 | Kafka consumer → PostgreSQL + RabbitMQ |
 | `alert-service` | 3002 | RabbitMQ consumer → notification dispatch |
 | `api-gateway` | 3003 | REST API for queries and management |
+| `web` (GUI) | 5173 | React dashboard (dev) / static (prod) |
 
 ### Adding a New Service
 
@@ -92,16 +123,16 @@ apps/*         → any lib
 |---|---|---|
 | `docker/` | Dockerfiles, docker-compose.yml, mosquitto.conf | ✅ Working for infra services |
 | `kubernetes/` | K8s manifests (base/ for infra, apps/ for services) | ✅ Complete |
-| `helm/` | Helm chart at `helm/safety-platform/` | ⚠️ Root is empty, nested works |
+| `helm/` | Helm chart at `helm/safety-platform/` | ✅ Root populated, nested works |
 | `terraform/` | AWS infrastructure (VPC, EKS, RDS, ECR) | ✅ Complete |
-| `scripts/` | Deployment scripts | 🔴 All empty (0 bytes) |
+| `scripts/` | Deployment scripts | ✅ All populated |
 
 ## ci/github/ — CI/CD
 
 | File | Purpose | Status |
 |---|---|---|
-| `build.yml` | Build and push Docker images to ECR | 🔴 Broken (wrong context) |
-| `test.yml` | Run unit tests | 🔴 Broken (`\|\| true`) |
+| `build.yml` | Build and push Docker images to ECR | ✅ Fixed (context corrected, typecheck gate enforced) |
+| `test.yml` | Run unit tests | ✅ OK |
 | `deploy.yml` | Deploy to EKS | ✅ OK (needs secrets) |
 
 ## configs/ — Configuration
@@ -110,7 +141,7 @@ apps/*         → any lib
 |---|---|---|
 | `env/dev.env` | Development environment variables | ✅ Complete |
 | `env/prod.env` | Production environment variables | ✅ Complete |
-| `topics.ts` | Kafka topic definitions | 🔴 Empty (0 bytes) |
+| `topics.ts` | Kafka topic definitions | ✅ Complete |
 
 ## dist/ — Compiled Output (Generated)
 
@@ -147,6 +178,7 @@ dist/
 | `AGENTS.md` | AI agent instructions and project rules |
 | `SETUP.md` | Detailed setup guide |
 | `DESIGN.md` | UI/UX design specification (1109 lines) |
+| `GUI_GUIDE.md` | Frontend architecture and development guide |
 | `INSTRUCTOR.md` | Detailed implementation guide for agents (1676 lines) |
 
 ## Critical Files (DO NOT BREAK)
@@ -156,6 +188,7 @@ dist/
 3. `infra/docker/docker-compose.yml` — Service orchestration
 4. `infra/kubernetes/` — Production Kubernetes manifests
 5. `infra/terraform/` — AWS infrastructure definitions
+6. `run-local.sh` / `run-local.bat` — Local development launcher
 
 ## Safe to Modify
 

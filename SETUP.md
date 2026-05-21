@@ -19,7 +19,7 @@
 
 ## 1.2 Operating System
 
-- **Recommended**: macOS, Linux (Ubuntu 20.04+)
+- **Recommended**: macOS, Linux (Ubuntu 20.04+), Windows (WSL2)
 - **Windows**: Use WSL2 with Ubuntu or Docker Desktop
 
 ## 1.3 Verify Installations
@@ -61,7 +61,7 @@ bun install
 
 **Expected Output:**
 ```
-✓ All packages installed (xxx packages)
+✓ All packages installed (9 packages)
 ```
 
 ## 2.3 Verify Workspace Structure
@@ -75,12 +75,36 @@ ls libs/
 ```
 
 **Expected:**
-- `apps/` contains: ingestion-service, processing-service, alert-service, api-gateway
+- `apps/` contains: ingestion-service, processing-service, alert-service, api-gateway, **web**
 - `libs/` contains: domain, application, infrastructure, contracts, shared
 
 ---
 
-# 3. Local Infrastructure Startup
+# 3. Quick Start — One Command
+
+```bash
+# Linux/macOS
+./run-local.sh
+
+# Windows
+run-local.bat
+```
+
+This script:
+1. Checks dependencies (bun, docker)
+2. Installs all dependencies
+3. Builds backend services
+4. Starts infrastructure containers
+5. Launches the frontend dev server
+
+**Access URLs:**
+- Frontend Dashboard: http://localhost:5173
+- API Gateway: http://localhost:3003
+- RabbitMQ UI: http://localhost:15672 (rtsp/rtsp)
+
+---
+
+# 4. Local Infrastructure Startup
 
 ## 3.1 Start All Infrastructure Services
 
@@ -134,7 +158,50 @@ timeout 60 bash -c 'until docker compose ps | grep -q "healthy"; do sleep 2; don
 
 ---
 
-# 4. Application Services Startup
+# 5. GUI Dashboard
+
+## 5.1 Start the Frontend Dev Server
+
+```bash
+cd apps/web
+bun run dev
+```
+
+The dev server runs on `http://localhost:5173` and proxies API requests to `http://localhost:3003`.
+
+## 5.2 Build for Production
+
+```bash
+cd apps/web
+bun run build
+bun run preview
+```
+
+## 5.3 Run Frontend Tests
+
+```bash
+cd apps/web
+bun run test        # Run once
+bun run test:watch  # Watch mode
+```
+
+## 5.4 Dashboard Pages
+
+| Page | URL | Description |
+|---|---|---|
+| Dashboard | `/` | System health, metrics, recent events |
+| Events | `/events` | Real-time telemetry stream |
+| Alerts | `/alerts` | Alert management with acknowledgement |
+| Devices | `/devices` | Device list and detail view |
+| Infrastructure | `/infrastructure` | Infrastructure health monitoring |
+| Topology | `/topology` | Pipeline flow visualization |
+| Logs | `/logs` | Aggregated log viewer |
+| Metrics | `/metrics` | Charts and Prometheus metrics |
+| Settings | `/settings` | Application configuration |
+
+---
+
+# 6. Application Services Startup
 
 ## 4.1 Method 1: Docker Compose (Recommended for Full System)
 
@@ -212,7 +279,7 @@ LOG_LEVEL=debug
 
 ---
 
-# 5. Verification Steps
+# 7. Verification Steps
 
 ## 5.1 Health Check Endpoints
 
@@ -267,7 +334,7 @@ curl http://localhost:3003/metrics
 
 ---
 
-# 6. Testing
+# 8. Testing
 
 ## 6.1 Run All Tests
 
@@ -304,7 +371,7 @@ bun run lint
 
 ---
 
-# 7. Simulate Telemetry Data (Optional)
+# 9. Simulate Telemetry Data (Optional)
 
 ## 7.1 Send Test Telemetry via MQTT
 
@@ -345,7 +412,7 @@ curl -X POST http://localhost:3000/telemetry \
 
 ---
 
-# 8. Kubernetes Deployment (Optional)
+# 10. Kubernetes Deployment (Optional)
 
 ## 8.1 Create Local KIND Cluster
 
@@ -392,7 +459,7 @@ kubectl get pods -n rtsp
 
 ---
 
-# 9. Troubleshooting
+# 11. Troubleshooting
 
 ## 9.1 Docker Issues
 
@@ -490,7 +557,7 @@ DEBUG=* bun run dev
 
 ---
 
-# 10. Quick Reference Commands
+# 12. Quick Reference Commands
 
 ## Start Everything
 ```bash
@@ -531,51 +598,38 @@ done
 
 ---
 
-# 11. Architecture Summary
+# 13. Architecture Summary
 
 ```
 ┌─────────────┐     MQTT      ┌─────────────┐    Kafka    ┌─────────────┐   RabbitMQ   ┌─────────────┐
 │ IoT Devices │ ────────────►│ Ingestion   │ ──────────► │ Processing  │ ────────────►│   Alert     │
 └─────────────┘   (1883)      │  Service    │   (9092)    │  Service    │   (5672)     │  Service    │
-                              │  (3000)     │             │  (3001)     │              │  (3002)     │
-                              └─────────────┘             └─────────────┘              └─────────────┘
-                                      │                            │
-                                      │                            ▼
-                                      │                    ┌─────────────┐
-                                      │                    │  PostgreSQL │
-                                      │                    │   (5432)    │
-                                      │                    └─────────────┘
-                                      ▼
-                              ┌─────────────┐
-                              │  API Gateway│
-                              │   (3003)    │
-                              └─────────────┘
+                               │  (3000)     │             │  (3001)     │              │  (3002)     │
+                               └─────────────┘             └─────────────┘              └─────────────┘
+                                       │                            │
+                                       │                            ▼
+                                       │                    ┌─────────────┐
+                                       │                    │  PostgreSQL │
+                                       │                    │   (5432)    │
+                                       │                    └─────────────┘
+                                       ▼                            │
+                               ┌─────────────┐                      │
+                               │  API Gateway│◄─────────────────────┘
+                               │   (3003)    │
+                               └─────────────┘
+                                       ▲
+                                       │ REST API
+                               ┌─────────────┐
+                               │   GUI Web   │
+                               │   (5173)    │
+                               └─────────────┘
 ```
 
 ---
 
-# 12. Known Issues & Workarounds
+# 14. Known Issues & Workarounds
 
 ## Current Limitations
-
-### Docker App Services
-
-**Issue**: Application services (ingestion, processing, alert, api-gateway) may fail to start in Docker with `MODULE_NOT_FOUND` errors.
-
-**Cause**: Docker build strategy is being refactored. The current Dockerfiles have inconsistencies.
-
-**Workaround**: Start infrastructure services only:
-```bash
-docker compose -f infra/docker/docker-compose.yml up -d kafka rabbitmq mqtt postgres zookeeper
-```
-
-Run services locally with Bun for development:
-```bash
-bun run --filter @rtsp/ingestion-service start:dev
-bun run --filter @rtsp/processing-service start:dev
-bun run --filter @rtsp/alert-service start:dev
-bun run --filter @rtsp/api-gateway start:dev
-```
 
 ### Database
 
@@ -585,14 +639,24 @@ bun run --filter @rtsp/api-gateway start:dev
 
 **Impact**: All data is lost when services restart.
 
-### CI/CD
+## Resolved Issues
 
-**Issue**: Test pipeline never fails due to `\|\| true` in `ci/github/test.yml`.
+### Docker App Services ✅ FIXED
 
-**Fix**: See [REFACTOR_PLAN.md](./REFACTOR_PLAN.md) Phase 1.2.
+Application services now build and start correctly with unified multi-stage Dockerfiles using `oven/bun:1` for both builder and runtime.
+
+### CI/CD ✅ FIXED
+
+- `build.yml`: Docker context corrected to use project root, typecheck gate enforced
+- `test.yml`: `|| true` removed, tests now properly fail CI
+
+### Empty Files ✅ FIXED
+
+All 10 previously empty files have been populated (scripts, Helm root, topics, etc.).
 
 ## See Also
 
 - [CURRENT_STATUS.md](./CURRENT_STATUS.md) — Detailed status of all components
 - [REFACTOR_PLAN.md](./REFACTOR_PLAN.md) — Fix roadmap with execution order
+- [GUI_GUIDE.md](./GUI_GUIDE.md) — Frontend architecture and development guide
 - [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) — Common issues and solutions
