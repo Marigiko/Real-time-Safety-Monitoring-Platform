@@ -94,14 +94,15 @@ export class TelemetryReading {
   }
 
   static fromAPIResponse(data: Record<string, unknown>): TelemetryReading {
+    const readings = (data.payload as Record<string, unknown> | undefined) ?? data
     return new TelemetryReading({
       id: String(data.id ?? ''),
       deviceId: String(data.deviceId ?? data.device_id ?? ''),
       timestamp: String(data.timestamp ?? ''),
-      temperature: Number(data.temperature ?? 0),
-      voltage: Number(data.voltage ?? 0),
-      pressure: Number(data.pressure ?? 0),
-      humidity: Number(data.humidity ?? 0),
+      temperature: Number(readings.temperature ?? 0),
+      voltage: Number(readings.voltage ?? 0),
+      pressure: Number(readings.pressure ?? 0),
+      humidity: Number(readings.humidity ?? 0),
       rawData: data as Record<string, unknown>,
     })
   }

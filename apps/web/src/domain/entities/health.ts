@@ -105,10 +105,11 @@ export class HealthResponse {
   }
 
   static fromAPIResponse(data: Record<string, unknown>): HealthResponse {
+    const rawChecks = (Array.isArray(data.checks) ? data.checks : data.services) as Record<string, unknown>[] | undefined
     return new HealthResponse({
       status: String(data.status ?? 'unknown'),
-      checks: Array.isArray(data.checks)
-        ? data.checks.map((c: Record<string, unknown>) => HealthCheck.fromAPIResponse(c).toJSON())
+      checks: rawChecks
+        ? rawChecks.map((c: Record<string, unknown>) => HealthCheck.fromAPIResponse(c).toJSON())
         : [],
       timestamp: String(data.timestamp ?? new Date().toISOString()),
     })
