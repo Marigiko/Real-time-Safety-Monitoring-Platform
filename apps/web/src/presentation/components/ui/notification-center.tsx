@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useUnacknowledgedAlerts, acknowledgeAlert } from '@/application/hooks/use-alerts'
+import { acknowledgeAlert } from '@/application/hooks/use-alerts'
 import type { Alert } from '@/domain/entities/alert'
 
 interface NotificationItem {
@@ -14,6 +14,7 @@ interface NotificationItem {
 interface NotificationCenterProps {
   open: boolean
   onClose: () => void
+  alerts?: Alert[] | null
 }
 
 function alertToNotification(alert: Alert): NotificationItem {
@@ -27,17 +28,16 @@ function alertToNotification(alert: Alert): NotificationItem {
   }
 }
 
-export default function NotificationCenter({ open, onClose }: NotificationCenterProps) {
-  const { data: unackAlerts } = useUnacknowledgedAlerts()
+export default function NotificationCenter({ open, onClose, alerts }: NotificationCenterProps) {
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [acknowledging, setAcknowledging] = useState<string | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (unackAlerts) {
-      setNotifications(unackAlerts.map(alertToNotification))
+    if (alerts) {
+      setNotifications(alerts.map(alertToNotification))
     }
-  }, [unackAlerts])
+  }, [alerts])
 
   useEffect(() => {
     if (!open) return

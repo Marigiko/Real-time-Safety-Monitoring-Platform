@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useAlerts, useUnacknowledgedAlerts, acknowledgeAlert } from '@/application/hooks/use-alerts'
+import { useAlerts, acknowledgeAlert } from '@/application/hooks/use-alerts'
 import type { Severity } from '@/domain/entities/alert'
 import StatusBadge from '@/presentation/components/ui/status-badge'
 import LoadingSpinner from '@/presentation/components/ui/loading-spinner'
@@ -14,18 +14,21 @@ export default function AlertsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [acknowledging, setAcknowledging] = useState<string | null>(null)
 
-  const { data: allAlerts, loading, refetch } = useAlerts({ limit: 200 })
-  const { data: unackAlerts } = useUnacknowledgedAlerts()
+  const { data: alertsData, loading, refetch } = useAlerts({ limit: 200 })
 
   const alerts = useMemo(() => {
-    let result = filter === 'unacknowledged' ? (unackAlerts || []) : (allAlerts || [])
+    let result = alertsData || []
+
+    if (filter === 'unacknowledged') {
+      result = result.filter(a => !a.acknowledged)
+    }
 
     if (severityFilter !== 'ALL') {
       result = result.filter(a => a.severity === severityFilter)
     }
 
     return result.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-  }, [allAlerts, unackAlerts, filter, severityFilter])
+  }, [alertsData, filter, severityFilter])
 
   const handleAcknowledge = async (id: string) => {
     setAcknowledging(id)
@@ -39,7 +42,7 @@ export default function AlertsPage() {
     }
   }
 
-  const criticalCount = allAlerts?.filter(a => a.severity === 'CRITICAL' && !a.acknowledged).length || 0
+  const criticalCount = alertsData?.filter(a => a.severity === 'CRITICAL' && !a.acknowledged).length || 0
 
   if (loading) return <LoadingSpinner />
 

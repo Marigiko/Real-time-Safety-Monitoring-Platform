@@ -11,7 +11,7 @@ export default function Layout() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
 
-  const { data: unackAlerts } = useUnacknowledgedAlerts()
+  const { data: unackAlerts } = useUnacknowledgedAlerts(30000)
   const unreadCount = unackAlerts?.length || 0
 
   useEffect(() => {
@@ -51,6 +51,7 @@ export default function Layout() {
           <NotificationCenter
             open={notificationsOpen}
             onClose={() => setNotificationsOpen(false)}
+            alerts={unackAlerts}
           />
         </div>
       )}

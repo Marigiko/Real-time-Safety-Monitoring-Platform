@@ -20,11 +20,15 @@ export function usePolling<T>({
   const [error, setError] = useState<string | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
   const mountedRef = useRef(true)
+  const fetchFnRef = useRef(fetchFn)
 
-  const fetchData = useCallback(async () => {
+  useEffect(() => {
+    fetchFnRef.current = fetchFn
+  })
+
+  const executeFetch = useCallback(async () => {
     if (!enabled) return
 
-    // Cancel any in-flight request
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
@@ -34,14 +38,13 @@ export function usePolling<T>({
 
     try {
       setError(null)
-      const result = await fetchFn(controller.signal)
+      const result = await fetchFnRef.current(controller.signal)
       if (mountedRef.current && !controller.signal.aborted) {
         setData(result)
         setLoading(false)
       }
     } catch (err) {
       if (mountedRef.current && !controller.signal.aborted) {
-        // If it's an abort error, don't update state
         if (err instanceof DOMException && err.name === 'AbortError') return
 
         const message = err instanceof Error ? err.message : 'Unknown error'
@@ -49,9 +52,8 @@ export function usePolling<T>({
         setLoading(false)
       }
     }
-  }, [fetchFn, enabled])
+  }, [enabled])
 
-  // Retry logic with exponential backoff
   const retry = useCallback(async () => {
     setLoading(true)
     let lastError: Error | null = null
@@ -63,7 +65,7 @@ export function usePolling<T>({
       abortControllerRef.current = controller
 
       try {
-        const result = await fetchFn(controller.signal)
+        const result = await fetchFnRef.current(controller.signal)
         if (mountedRef.current && !controller.signal.aborted) {
           setData(result)
           setError(null)
@@ -86,11 +88,11 @@ export function usePolling<T>({
       setError(lastError?.message || 'Request failed after retries')
       setLoading(false)
     }
-  }, [fetchFn, retries, retryDelayMs])
+  }, [retries, retryDelayMs])
 
   useEffect(() => {
     mountedRef.current = true
-    fetchData()
+    executeFetch()
 
     return () => {
       mountedRef.current = false
@@ -98,20 +100,17 @@ export function usePolling<T>({
         abortControllerRef.current.abort()
       }
     }
-  }, [fetchData])
+  }, [executeFetch])
 
-  // Polling interval
   useEffect(() => {
     if (!enabled || intervalMs <= 0) return
 
     const timer = setInterval(() => {
-      if (mountedRef.current) {
-        fetchData()
-      }
+      executeFetch()
     }, intervalMs)
 
     return () => clearInterval(timer)
-  }, [fetchData, intervalMs, enabled])
+  }, [executeFetch, intervalMs, enabled])
 
   return { data, loading, error, refetch: retry }
 }
