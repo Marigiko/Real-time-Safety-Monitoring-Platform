@@ -26,7 +26,7 @@ COPY apps/alert-service/tsconfig.json apps/alert-service/
 COPY apps/api-gateway/package.json apps/api-gateway/
 COPY apps/api-gateway/tsconfig.json apps/api-gateway/
 
-RUN bun install --frozen-lockfile
+RUN bun install
 
 COPY libs/domain/src libs/domain/src
 COPY libs/application/src libs/application/src

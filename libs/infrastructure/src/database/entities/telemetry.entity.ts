@@ -5,7 +5,7 @@ export class TelemetryEntity {
   @PrimaryColumn('uuid')
   id!: string;
 
-  @Column({ name: 'device_id' })
+  @Column()
   deviceId!: string;
 
   @CreateDateColumn({ type: 'timestamptz' })
@@ -14,6 +14,6 @@ export class TelemetryEntity {
   @Column({ type: 'jsonb' })
   readings!: Record<string, unknown>;
 
-  @Column({ name: 'raw_payload', type: 'text' })
+  @Column({ type: 'text' })
   rawPayload!: string;
 }

@@ -5,7 +5,7 @@ export class AlertEntity {
   @PrimaryColumn('uuid')
   id!: string;
 
-  @Column({ name: 'device_id' })
+  @Column()
   deviceId!: string;
 
   @Column({ type: 'varchar', length: 20 })
