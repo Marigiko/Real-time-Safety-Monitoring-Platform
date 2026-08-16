@@ -20,6 +20,18 @@ export class AlertsApiAdapter implements AlertRepository {
       method: 'POST',
     })
   }
+
+  async resolve(id: string): Promise<void> {
+    await httpClient<Record<string, unknown>>(`/alerts/${encodeURIComponent(id)}/resolve`, {
+      method: 'POST',
+    })
+  }
+
+  async escalate(id: string): Promise<void> {
+    await httpClient<Record<string, unknown>>(`/alerts/${encodeURIComponent(id)}/escalate`, {
+      method: 'POST',
+    })
+  }
 }
 
 export const alertsApi = new AlertsApiAdapter()

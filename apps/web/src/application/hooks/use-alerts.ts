@@ -32,3 +32,11 @@ export function useUnacknowledgedAlerts(intervalMs = 5000, enabled = true) {
 export async function acknowledgeAlert(id: string): Promise<void> {
   await alertsApi.acknowledge(id)
 }
+
+export async function resolveAlert(id: string): Promise<void> {
+  await alertsApi.resolve(id)
+}
+
+export async function escalateAlert(id: string): Promise<void> {
+  await alertsApi.escalate(id)
+}

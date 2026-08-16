@@ -14,6 +14,14 @@ html, body, #root {
   overflow: hidden;
 }
 
+body {
+  background-color: #0B1020;
+  color: #F9FAFB;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -34,11 +42,23 @@ html, body, #root {
 
 @layer components {
   .card {
-    @apply bg-bg-card border border-bg-border rounded-lg;
+    @apply bg-bg-card border border-bg-border rounded-xl shadow-card transition-all duration-200;
+  }
+
+  .card-hoverable {
+    @apply card hover:shadow-card-hover hover:border-bg-elevated hover:scale-[1.01];
+  }
+
+  .glass {
+    @apply bg-gradient-glass backdrop-blur-md border border-white/5;
+  }
+
+  .glass-strong {
+    @apply bg-bg-card/80 backdrop-blur-xl border border-white/10;
   }
 
   .badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium font-mono;
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium font-mono transition-all;
   }
 
   .badge-success {
@@ -50,7 +70,7 @@ html, body, #root {
   }
 
   .badge-danger {
-    @apply bg-status-danger/10 text-status-danger border border-status-danger/20;
+    @apply bg-status-danger/10 text-status-danger border border-status-danger/20 animate-pulse-fast;
   }
 
   .badge-info {
@@ -58,22 +78,97 @@ html, body, #root {
   }
 
   .btn {
-    @apply inline-flex items-center justify-center px-3 py-1.5 rounded-md text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-primary {
-    @apply bg-accent text-white hover:bg-accent-hover;
+    @apply bg-gradient-accent text-white shadow-glow-sm hover:shadow-glow-md hover:scale-[1.02] active:scale-[0.98];
   }
 
   .btn-secondary {
-    @apply bg-bg-card text-text-primary border border-bg-border hover:bg-bg-border;
+    @apply bg-bg-card text-text-primary border border-bg-border hover:bg-bg-elevated hover:border-bg-border/50 active:scale-[0.98];
   }
 
   .btn-danger {
-    @apply bg-status-danger text-white hover:bg-red-600;
+    @apply bg-gradient-danger text-white hover:shadow-glow-danger active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply text-text-secondary hover:text-text-primary hover:bg-bg-card active:scale-[0.98];
   }
 
   .input {
-    @apply bg-bg-secondary border border-bg-border rounded-md px-3 py-1.5 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent;
+    @apply bg-bg-secondary border border-bg-border rounded-lg px-3 py-2 text-sm text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all;
   }
+
+  .skeleton {
+    @apply bg-bg-elevated rounded-lg animate-shimmer bg-shimmer-gradient bg-[length:200%_100%];
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+  }
+
+  .glow-success {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  }
+
+  .glow-danger {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+  }
+
+  .text-gradient {
+    @apply bg-gradient-accent bg-clip-text text-transparent;
+  }
+
+  .animate-in {
+    animation: animateIn 0.3s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer utilities {
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus visible styles */
+:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.5);
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background-color: rgba(59, 130, 246, 0.3);
+  color: #F9FAFB;
 }
