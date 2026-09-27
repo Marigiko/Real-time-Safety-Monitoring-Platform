@@ -263,14 +263,14 @@ MQTT_PORT=1883
 KAFKA_BROKERS=localhost:9092
 
 # RabbitMQ
-RABBITMQ_URL=amqp://rtsp:rtsp@localhost:5672
+RABBITMQ_URL=amqp://rtsp:${RABBITMQ_PASSWORD}@localhost:5672
 RABBITMQ_QUEUE=alerts
 
 # PostgreSQL
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 POSTGRES_USER=rtsp
-POSTGRES_PASSWORD=rtsp
+POSTGRES_PASSWORD= # set POSTGRES_PASSWORD in .env — never commit a real value
 POSTGRES_DB=rtsp
 
 # Logging

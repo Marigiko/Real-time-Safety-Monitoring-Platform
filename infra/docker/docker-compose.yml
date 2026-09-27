@@ -76,7 +76,7 @@ services:
       - "15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: rtsp
-      RABBITMQ_DEFAULT_PASS: rtsp
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -95,7 +95,7 @@ services:
       - "5432:5432"
     environment:
       POSTGRES_USER: rtsp
-      POSTGRES_PASSWORD: rtsp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: rtsp
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -140,9 +140,9 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - POSTGRES_USER=rtsp
-      - POSTGRES_PASSWORD=rtsp
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=rtsp
-      - RABBITMQ_URL=amqp://rtsp:rtsp@rabbitmq:5672
+      - RABBITMQ_URL=amqp://rtsp:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672
       - RABBITMQ_QUEUE=alerts
     depends_on:
       - kafka
@@ -161,7 +161,7 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3002
-      - RABBITMQ_URL=amqp://rtsp:rtsp@rabbitmq:5672
+      - RABBITMQ_URL=amqp://rtsp:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672
       - RABBITMQ_QUEUE=alerts
     depends_on:
       - rabbitmq
@@ -181,7 +181,7 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - POSTGRES_USER=rtsp
-      - POSTGRES_PASSWORD=rtsp
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=rtsp
     depends_on:
       - postgres

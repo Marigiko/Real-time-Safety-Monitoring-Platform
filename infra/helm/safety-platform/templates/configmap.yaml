@@ -7,7 +7,7 @@ data:
   NODE_ENV: "production"
   LOG_LEVEL: "info"
   KAFKA_BROKERS: {{ .Values.config.kafka.brokers }}
-  RABBITMQ_URL: {{ .Values.config.rabbitmq.url }}
+  RABBITMQ_URL: {{ required "config.rabbitmq.url is required (pass it with --set or a values file kept out of the repo)" .Values.config.rabbitmq.url | quote }}
   RABBITMQ_QUEUE: {{ .Values.config.rabbitmq.queue }}
   MQTT_HOST: {{ .Values.config.mqtt.host }}
   MQTT_PORT: {{ .Values.config.mqtt.port | quote }}

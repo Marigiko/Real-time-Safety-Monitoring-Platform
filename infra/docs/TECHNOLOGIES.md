@@ -140,7 +140,7 @@ Kubernetes orchestrates containerized workloads across the production cluster (A
 - **Base manifests:** `infra/kubernetes/base/` (namespace, configmaps, kafka, zookeeper, rabbitmq, mqtt, postgres)
 - **App manifests:** `infra/kubernetes/apps/` (4 application deployments with probes, resource limits)
 - **PVCs:** `postgres-data` (10Gi), `kafka-data` (10Gi), `zookeeper-data` (5Gi), `rabbitmq-data` (5Gi), `mqtt-data` (2Gi)
-- **Secrets:** `rtsp-secrets` containing PostgreSQL password and RabbitMQ credentials
+- **Secrets:** `rtsp-credentials` (created out-of-band via `kubectl create secret generic rtsp-credentials ...`) containing PostgreSQL and RabbitMQ passwords — see `infra/README.md`
 - **Probes:** Liveness and readiness probes on all application deployments
 - **Resource limits:** CPU and memory requests/limits defined per deployment
 
@@ -304,7 +304,7 @@ PostgreSQL serves as the primary persistent data store for the RTSP platform. It
 - **Table:** `telemetry_readings` (id, deviceId, timestamp, readings jsonb, rawPayload text)
 - **Table:** `alerts` (id, deviceId, severity, type, message, timestamp, acknowledged, metadata jsonb)
 - **ORM:** TypeORM with `synchronize: true` (auto-creates tables on startup)
-- **K8s:** PVC `postgres-data` (10Gi), Secret `rtsp-secrets` for credentials
+- **K8s:** PVC `postgres-data` (10Gi), Secret `rtsp-credentials` for credentials
 
 ### Local Operational Checklist
 
@@ -448,7 +448,7 @@ RabbitMQ serves as the message broker for alert notifications in the RTSP platfo
 - **Ports:** 5672 (AMQP protocol), 15672 (management UI)
 - **Credentials:** `rtsp` / `rtsp`
 - **Queue:** `alerts` (durable, auto-delete: false)
-- **K8s:** StatefulSet with PVC `rabbitmq-data` (5Gi), Secret `rtsp-secrets` for credentials
+- **K8s:** StatefulSet with PVC `rabbitmq-data` (5Gi), Secret `rtsp-credentials` for credentials
 
 ### Local Operational Checklist
 

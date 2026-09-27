@@ -53,7 +53,7 @@ config:
   kafka:
     brokers: "kafka:29092"
   rabbitmq:
-    url: "amqp://rtsp:rtsp@rabbitmq:5672"
+    url: ""
     queue: "alerts"
   mqtt:
     host: "mqtt"

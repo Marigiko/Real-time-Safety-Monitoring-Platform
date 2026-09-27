@@ -42,9 +42,9 @@ spec:
                   key: KAFKA_BROKERS
             - name: RABBITMQ_URL
               valueFrom:
-                configMapKeyRef:
-                  name: rtsp-config
-                  key: RABBITMQ_URL
+                secretKeyRef:
+                  name: rtsp-credentials
+                  key: rabbitmq-url
             - name: POSTGRES_HOST
               valueFrom:
                 configMapKeyRef:

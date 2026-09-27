@@ -99,7 +99,7 @@
 - **Base manifests**: ✅ Complete (namespace, configmaps, kafka, zookeeper, rabbitmq, mqtt, postgres)
 - **App manifests**: ✅ Complete (4 deployments with probes, resource limits)
 - **PVCs**: ✅ All infrastructure components have persistent volumes (postgres 10Gi, kafka 10Gi, zookeeper 5Gi, rabbitmq 5Gi, mqtt 2Gi)
-- **Secrets**: ✅ `rtsp-secrets` for PostgreSQL password and RabbitMQ credentials
+- **Secrets**: ✅ `rtsp-credentials` (created out-of-band, not in the repo) for PostgreSQL password and RabbitMQ password — see `infra/README.md`
 - **All app images**: Use `:latest` tag (updated by CI/CD on push)
 
 ---

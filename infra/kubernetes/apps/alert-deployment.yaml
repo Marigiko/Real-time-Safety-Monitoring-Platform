@@ -38,8 +38,8 @@ spec:
             - name: RABBITMQ_URL
               valueFrom:
                 configMapKeyRef:
-                  name: rtsp-config
-                  key: RABBITMQ_URL
+                  name: rtsp-credentials
+                  key: rabbitmq-url
           resources:
             requests:
               memory: "256Mi"

@@ -49,15 +49,12 @@ spec:
             - containerPort: 15672
           env:
             - name: RABBITMQ_DEFAULT_USER
-              valueFrom:
-                secretKeyRef:
-                  name: rtsp-secrets
-                  key: RABBITMQ_DEFAULT_USER
+              value: "rtsp"
             - name: RABBITMQ_DEFAULT_PASS
               valueFrom:
                 secretKeyRef:
-                  name: rtsp-secrets
-                  key: RABBITMQ_DEFAULT_PASS
+                  name: rtsp-credentials
+                  key: rabbitmq-password
           volumeMounts:
             - name: rabbitmq-storage
               mountPath: /var/lib/rabbitmq
